@@ -1,0 +1,17 @@
+﻿@import "tailwindcss";
+
+@theme {
+  --color-emerald-400: #34d399;
+  --color-emerald-500: #10b981;
+  --color-emerald-600: #059669;
+}
+
+@layer utilities {
+  .glass-card {
+    @apply bg-white/80 backdrop-blur-md shadow-lg border border-white/20 rounded-2xl;
+  }
+}
+
+body {
+  background-color: #f8fafc;
+}

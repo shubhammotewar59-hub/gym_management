@@ -1,0 +1,116 @@
+﻿datasource db {
+  provider = "sqlite"
+  url      = "file:./dev.db"
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+model Trainer {
+  id             Int      @id @default(autoincrement())
+  name           String
+  specialization String
+  members        Member[]
+
+  dietPlans      DietPlan[]
+  workouts       Workout[]
+  equipment      Equipment[]
+  feedback       Feedback[]
+}
+
+model MembershipPlan {
+  id       Int      @id @default(autoincrement())
+  name     String
+  duration Int
+  price    Float
+  members  Member[]
+}
+
+model Member {
+  id        Int      @id @default(autoincrement())
+  name      String
+  age       Int
+  gender    String
+  phone     String
+  trainerId Int
+  planId    Int
+
+  trainer Trainer        @relation(fields: [trainerId], references: [id])
+  plan    MembershipPlan @relation(fields: [planId], references: [id])
+
+  payments   Payment[]
+  attendance Attendance[]
+
+  lockerAssignment LockerAssignment?
+  dietPlans        DietPlan[]
+  workouts         Workout[]
+  feedback         Feedback[]
+}
+
+model LockerAssignment {
+  lockerNumber Int    @id
+  memberId     Int    @unique
+  status       String @default("SECURED")
+  member       Member @relation(fields: [memberId], references: [id], onDelete: Cascade)
+}
+
+model DietPlan {
+  id        Int    @id @default(autoincrement())
+  memberId  Int
+  trainerId Int
+  calories  Int
+  type      String
+
+  member  Member  @relation(fields: [memberId], references: [id], onDelete: Cascade)
+  trainer Trainer @relation(fields: [trainerId], references: [id], onDelete: Cascade)
+}
+
+model Workout {
+  id          Int      @id @default(autoincrement())
+  memberId    Int
+  trainerId   Int
+  muscleGroup String
+  date        DateTime @default(now())
+
+  member  Member  @relation(fields: [memberId], references: [id], onDelete: Cascade)
+  trainer Trainer @relation(fields: [trainerId], references: [id], onDelete: Cascade)
+}
+
+model Equipment {
+  id             Int    @id @default(autoincrement())
+  name           String
+  status         String @default("Active")
+  maintainedById Int
+
+  maintainedBy Trainer @relation(fields: [maintainedById], references: [id], onDelete: Restrict)
+}
+
+model Feedback {
+  id        Int      @id @default(autoincrement())
+  memberId  Int
+  trainerId Int
+  rating    Int
+  comments  String
+  date      DateTime @default(now())
+
+  member  Member  @relation(fields: [memberId], references: [id], onDelete: Cascade)
+  trainer Trainer @relation(fields: [trainerId], references: [id], onDelete: Cascade)
+}
+
+model Payment {
+  id          Int      @id @default(autoincrement())
+  memberId    Int
+  amount      Float
+  paymentDate DateTime @default(now())
+
+  member Member @relation(fields: [memberId], references: [id], onDelete: Cascade)
+}
+
+model Attendance {
+  id          Int      @id @default(autoincrement())
+  memberId    Int
+  checkInTime DateTime @default(now())
+
+  member Member @relation(fields: [memberId], references: [id], onDelete: Cascade)
+}
